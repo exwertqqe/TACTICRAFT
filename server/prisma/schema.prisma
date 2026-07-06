@@ -1,0 +1,211 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart      Cart?
+  orders    Order[]
+  favorites Product[] @relation("UserFavorites")
+  reviews   Review[]
+  blogPosts BlogPost[]
+  comments  BlogComment[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  price       Decimal
+  oldPrice    Decimal?
+  sizes       Json?     // e.g. [{ name: "38", available: true }]
+  imageUrl    String
+  modelUrl    String?
+  videoUrl    String?
+  categoryId  Int
+  category    Category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  isDeleted   Boolean  @default(false)
+
+  cartItems   CartItem[]
+  orderItems  OrderItem[]
+  favoritedBy User[]      @relation("UserFavorites")
+  reviews     Review[]
+
+  // Self-relation for compatible products (Configurator)
+  compatibleProducts Product[] @relation("ProductCompatibility")
+  compatibleWith     Product[] @relation("ProductCompatibility")
+
+  // Kit components (a kit can contain many products, a product can belong to many kits)
+  isKit      Boolean   @default(false)
+  kitItems   Product[] @relation("KitComponents")
+  partOfKits Product[] @relation("KitComponents")
+
+  characteristics ProductCharacteristic[]
+  images          ProductImage[]
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  url       String
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model ProductCharacteristic {
+  id        Int     @id @default(autoincrement())
+  name      String
+  value     String
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int
+  comment   String?
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Cart {
+  id        Int        @id @default(autoincrement())
+  userId    Int        @unique
+  user      User       @relation(fields: [userId], references: [id])
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int
+  cart      Cart     @relation(fields: [cartId], references: [id])
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int
+  selectedSize String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id     Int         @id @default(autoincrement())
+  userId Int
+  user   User        @relation(fields: [userId], references: [id])
+  status OrderStatus @default(PENDING)
+  total  Decimal
+
+  // Contact Info
+  firstName String @default("")
+  lastName  String @default("")
+  phone     String @default("")
+  email     String @default("")
+
+  // Delivery Info
+  deliveryMethod String @default("nova_poshta_dept")
+  city           String @default("")
+  warehouse      String @default("")
+  paymentMethod  String @default("card")
+
+  items     OrderItem[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        Int     @id @default(autoincrement())
+  orderId   Int
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Decimal
+  size      String?
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+model SupportMessage {
+  id        Int                  @id @default(autoincrement())
+  sessionId String?              @default(uuid())
+  name      String?
+  contact   String
+  message   String
+  status    SupportMessageStatus @default(NEW)
+  replies   SupportReply[]
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+}
+
+model SupportReply {
+  id               Int            @id @default(autoincrement())
+  message          String
+  isAdmin          Boolean        @default(false)
+  supportMessageId Int
+  supportMessage   SupportMessage @relation(fields: [supportMessageId], references: [id], onDelete: Cascade)
+  createdAt        DateTime       @default(now())
+}
+
+enum SupportMessageStatus {
+  NEW
+  READ
+  RESOLVED
+}
+
+model BlogPost {
+  id        Int           @id @default(autoincrement())
+  title     String
+  content   String
+  imageUrl  String?
+  authorId  Int
+  author    User          @relation(fields: [authorId], references: [id])
+  comments  BlogComment[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model BlogComment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  postId    Int
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}

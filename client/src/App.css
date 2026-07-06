@@ -1,0 +1,13 @@
+/* Reseting default Vite styles */
+#root {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+@media (max-width: 768px) {
+  .promo-banner-aside {
+    display: none !important;
+  }
+}

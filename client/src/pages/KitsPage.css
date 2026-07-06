@@ -1,0 +1,102 @@
+.kits-page {
+  width: 100%;
+  padding-bottom: 80px;
+  background-color: #f9fafb; /* Subtle light background to make white product cards pop */
+}
+
+/* Hero Section */
+.kits-hero-section {
+  width: 100%;
+  margin-bottom: 0; /* Remove bottom margin to connect directly with content */
+}
+
+/* To ensure BannerSlider inside kits-page doesn't have its default margin-bottom */
+.kits-hero-section .banner-slider {
+  margin-bottom: 0 !important;
+  border-radius: 0 !important; /* Make it edge-to-edge if the user wants full width */
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kits-page-content {
+  animation: fadeInUp 0.8s ease-out forwards;
+  margin-top: -40px; /* Slight overlap with the hero section for a modern look */
+  position: relative;
+  z-index: 10;
+  background: transparent;
+}
+
+/* Grid Section */
+.kits-grid-section {
+  background-color: white;
+  padding: 40px;
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  margin-bottom: 40px;
+}
+
+@media (max-width: 768px) {
+  .kits-grid-section {
+    padding: 20px;
+    margin-top: 20px;
+  }
+}
+
+.kits-section-title {
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin-bottom: 40px;
+  text-align: center;
+  position: relative;
+  display: inline-block;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--color-text-main);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.kits-section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  border-radius: 2px;
+}
+
+.product-grid.kits-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 30px;
+}
+
+.no-kits-message {
+  text-align: center;
+  color: #6b7280;
+  font-size: 1.2rem;
+  padding: 60px 0;
+  font-weight: 500;
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 50vh;
+  font-size: 1.2rem;
+  color: var(--color-text-light);
+}

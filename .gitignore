@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# IDE and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+coverage/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# NOTE: Database backups and SQL files are explicitly allowed!
+# *.sql, *.tar.gz, backups/ are NOT ignored.
